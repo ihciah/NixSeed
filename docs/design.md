@@ -278,8 +278,8 @@ OS), *old OS* (marker intact), *refused* (old OS without `/nix`) or
 *maintenance*. The SSH host key is pinned on first contact, so a host key
 change anywhere fails the scenario.
 
-CI (`.github/workflows/ci.yml`) runs `nix flake check` and every scenario on
-GitHub's hosted runners, one runner per scenario (`scenario run --arch
-… --shard K/N`): x86_64 guests under KVM on x86_64 runners, aarch64 guests on
-arm64 runners, which have no KVM, so they are emulated (TCG) but built
-natively.
+CI (`.github/workflows/`) runs the Rust checks (fmt, clippy, tests on
+x86_64 and aarch64), `nix flake check`, and every scenario on GitHub's hosted
+runners, one runner per scenario (the matrix is `scenario list --json`):
+x86_64 guests under KVM on x86_64 runners, aarch64 guests on arm64 runners,
+which have no KVM, so they are emulated (TCG) but built natively.

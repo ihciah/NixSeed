@@ -1,6 +1,6 @@
 # NixSeed
 
-[![CI](https://github.com/ihciah/NixSeed/actions/workflows/ci.yml/badge.svg)](https://github.com/ihciah/NixSeed/actions/workflows/ci.yml)
+[![Rust](https://github.com/ihciah/NixSeed/actions/workflows/rust.yml/badge.svg)](https://github.com/ihciah/NixSeed/actions/workflows/rust.yml) [![Nix](https://github.com/ihciah/NixSeed/actions/workflows/nix.yml/badge.svg)](https://github.com/ihciah/NixSeed/actions/workflows/nix.yml) [![Lab](https://github.com/ihciah/NixSeed/actions/workflows/lab.yml/badge.svg)](https://github.com/ihciah/NixSeed/actions/workflows/lab.yml)
 
 [中文](README.zh.md)
 
@@ -133,8 +133,9 @@ the template, and checks where each ends up. Its 17 scenarios cover:
 Every NixOS outcome is also checked for an unchanged network and for no boot
 loader left from the old OS. aarch64 guests are emulated (TCG), and built on
 an emulated aarch64 builder VM that the lab provisions with Debian's Nix
-(natively on an aarch64 host). [CI](.github/workflows/ci.yml) runs the
-checks and the whole matrix on GitHub's hosted runners for every change. See
+(natively on an aarch64 host). [CI](.github/workflows) runs the Rust and
+Nix checks and every scenario, each on its own GitHub-hosted runner, for
+every change. See
 [docs/design.md](docs/design.md).
 
 Beyond the lab, NixSeed has converted a real AWS t3.nano (Debian 13, BIOS,

@@ -49,7 +49,12 @@ enum Command {
 
 #[derive(Subcommand)]
 enum ScenarioCommand {
-    List,
+    /// List the scenarios.
+    List {
+        /// As JSON (`[{"id", "arch", "about"}]`), e.g. for a CI matrix.
+        #[arg(long)]
+        json: bool,
+    },
     /// Run scenarios (`all` for every one). VMs of failed scenarios are kept
     /// for inspection; working files are under the lab dir's `scenarios/`.
     Run {
@@ -58,10 +63,6 @@ enum ScenarioCommand {
         /// Only the scenarios whose guests have this architecture.
         #[arg(long)]
         arch: Option<Arch>,
-        /// Only the K-th of N round-robin shares of the selected scenarios
-        /// (`K/N`), to spread a run over N machines. A share may be empty.
-        #[arg(long)]
-        shard: Option<Shard>,
         /// The NixSeed source tree (flake) under test; `nixseed` must be on PATH.
         #[arg(long, default_value = ".")]
         source: PathBuf,
@@ -171,42 +172,19 @@ fn main() -> Result<()> {
     Ok(())
 }
 
-/// `K/N`: the K-th (from 1) of N shares.
-#[derive(Clone, Copy)]
-struct Shard {
-    index: usize,
-    count: usize,
-}
-
-impl std::str::FromStr for Shard {
-    type Err = String;
-
-    fn from_str(s: &str) -> Result<Self, String> {
-        let parse = || {
-            let (index, count) = s.split_once('/')?;
-            let (index, count) = (index.parse().ok()?, count.parse().ok()?);
-            (1..=count)
-                .contains(&index)
-                .then_some(Self { index, count })
-        };
-        parse().ok_or_else(|| format!("`{s}` is not K/N with 1 <= K <= N"))
-    }
-}
-
 fn scenario_command(dirs: &LabDirs, cmd: ScenarioCommand) -> Result<()> {
-    let ScenarioCommand::Run {
-        ids,
-        arch,
-        shard,
-        source,
-        jobs,
-        keep,
-    } = cmd
-    else {
-        for s in scenario::CATALOG {
-            println!("{:<14} {}", s.id, s.about);
+    let (ids, arch, source, jobs, keep) = match cmd {
+        ScenarioCommand::List { json } => {
+            list_scenarios(json);
+            return Ok(());
         }
-        return Ok(());
+        ScenarioCommand::Run {
+            ids,
+            arch,
+            source,
+            jobs,
+            keep,
+        } => (ids, arch, source, jobs, keep),
     };
     let mut scenarios: Vec<&Scenario> = if ids == ["all"] {
         scenario::CATALOG.iter().collect()
@@ -217,17 +195,6 @@ fn scenario_command(dirs: &LabDirs, cmd: ScenarioCommand) -> Result<()> {
     };
     scenarios.retain(|s| arch.is_none_or(|a| s.arch == a));
     anyhow::ensure!(!scenarios.is_empty(), "no scenario selected");
-    if let Some(Shard { index, count }) = shard {
-        scenarios = scenarios
-            .into_iter()
-            .skip(index - 1)
-            .step_by(count)
-            .collect();
-        if scenarios.is_empty() {
-            println!("shard {index}/{count} has no scenario");
-            return Ok(());
-        }
-    }
     // Downloads are not safe to run concurrently; do them first.
     for s in &scenarios {
         s.fetch_image(dirs)?;
@@ -268,6 +235,20 @@ fn scenario_command(dirs: &LabDirs, cmd: ScenarioCommand) -> Result<()> {
         results.len()
     );
     Ok(())
+}
+
+fn list_scenarios(json: bool) {
+    if json {
+        let list: Vec<_> = scenario::CATALOG
+            .iter()
+            .map(|s| serde_json::json!({ "id": s.id, "arch": s.arch.name(), "about": s.about }))
+            .collect();
+        println!("{}", serde_json::Value::from(list));
+    } else {
+        for s in scenario::CATALOG {
+            println!("{:<14} {}", s.id, s.about);
+        }
+    }
 }
 
 fn image_command(dirs: &LabDirs, cmd: ImageCommand) -> Result<()> {
