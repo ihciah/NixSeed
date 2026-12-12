@@ -56,6 +56,9 @@
         in
         {
           inherit (p) nixseed-lab workspace-check;
+          # The toolbox for this system's own architecture; `nixseed` builds
+          # toolboxes only on demand.
+          toolbox = p."toolbox-${pkgs.stdenv.hostPlatform.parsed.cpu.name}";
           module-eval = import ./nix/tests/modules.nix {
             inherit pkgs;
             inherit (nixpkgs) lib;
@@ -64,23 +67,30 @@
         }
       );
 
-      devShells = forAllSystems (pkgs: {
-        default = pkgs.mkShell {
-          packages =
-            (with pkgs; [
-              cargo
-              rustc
-              clippy
-              rustfmt
-              rust-analyzer
-            ])
-            ++ (packagesFor pkgs).labRuntime;
-          NIXSEED_LAB_FIRMWARE_X86_64 = uefiFirmware.x86_64;
-          NIXSEED_LAB_FIRMWARE_AARCH64 = uefiFirmware.aarch64;
-          NIXSEED_TOOLBOX_X86_64 = (packagesFor pkgs).toolbox-x86_64;
-          NIXSEED_TOOLBOX_AARCH64 = (packagesFor pkgs).toolbox-aarch64;
-        };
-      });
+      devShells = forAllSystems (
+        pkgs:
+        let
+          p = packagesFor pkgs;
+        in
+        {
+          default = pkgs.mkShell (
+            {
+              packages =
+                (with pkgs; [
+                  cargo
+                  rustc
+                  clippy
+                  rustfmt
+                  rust-analyzer
+                ])
+                ++ p.labRuntime;
+              NIXSEED_LAB_FIRMWARE_X86_64 = uefiFirmware.x86_64;
+              NIXSEED_LAB_FIRMWARE_AARCH64 = uefiFirmware.aarch64;
+            }
+            // p.toolboxEnv
+          );
+        }
+      );
 
       formatter = forAllSystems (pkgs: pkgs.nixfmt);
     };

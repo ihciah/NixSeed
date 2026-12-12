@@ -1,5 +1,7 @@
 # NixSeed
 
+[![CI](https://github.com/ihciah/NixSeed/actions/workflows/ci.yml/badge.svg)](https://github.com/ihciah/NixSeed/actions/workflows/ci.yml)
+
 [English](README.md)
 
 NixSeed 通过 SSH 把正在运行的云 VM 原地转换为 NixOS，不需要控制台，最低支持 384–512 MiB 内存的机器。新系统启动失败或无法连通时，机器会自己恢复：不可逆点之前回到旧系统，之后回到一个已验证可达的维护系统。
@@ -92,7 +94,7 @@ nix run github:ihciah/NixSeed -- install --target root@203.0.113.7 --flake .#tar
 ```sh
 nix flake check                                    # 测试、clippy、fmt、模块 eval
 nix run .#lab -- scenario list                     # 端到端场景（QEMU、KVM）
-nix run .#lab -- scenario run all --jobs 5
+nix run .#lab -- scenario run all --jobs 5    # 用 --arch x86_64|aarch64 只跑一种架构
 ```
 
 lab 以非特权进程在 QEMU 中启动官方云镜像，配置为 512 MiB、BIOS 或 UEFI、带 IPv6 的 user 网络。它用模板把 NixOS 装上去，然后检查每台机器最终落在什么状态。17 个场景覆盖：
@@ -101,7 +103,7 @@ lab 以非特权进程在 QEMU 中启动官方云镜像，配置为 512 MiB、BI
 - 静态 IPv4 和 IPv6、/32 加 on-link 网关、双网卡、384 MiB 内存，以及磁盘空间不足（在任何改动之前就拒绝）；
 - 必须回退的故意写坏的配置：维护环境没有网络或在 stage 1 失败（回到旧系统，aarch64 也测）；NixOS 不可达或在 stage 1 失败（回到维护环境，再重新运行 `nixseed install` 修好）。
 
-每个以 NixOS 结束的场景还会检查网络与旧系统一致，并且旧系统的引导已全部清除。aarch64 客户机用 TCG 模拟，构建在一台同样模拟的 aarch64 构建机 VM 上完成，lab 会自动给它装好 Debian 的 Nix。详见 [docs/design.zh.md](docs/design.zh.md)。
+每个以 NixOS 结束的场景还会检查网络与旧系统一致，并且旧系统的引导已全部清除。aarch64 客户机用 TCG 模拟，构建在一台同样模拟的 aarch64 构建机 VM 上完成，lab 会自动给它装好 Debian 的 Nix（在 aarch64 宿主机上则直接原生构建）。[CI](.github/workflows/ci.yml) 会对每次改动在 GitHub 托管 runner 上跑检查和整个场景矩阵。详见 [docs/design.zh.md](docs/design.zh.md)。
 
 除了 lab，NixSeed 还在一台真实的 AWS t3.nano（Debian 13、BIOS、可见内存 434 MiB）上完成了转换，全程不到两分钟，维护环境和 NixOS 各占约 110 MiB 内存。
 

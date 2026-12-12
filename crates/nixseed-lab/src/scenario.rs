@@ -76,7 +76,7 @@ pub struct Scenario {
     pub id: &'static str,
     pub about: &'static str,
     image: &'static str,
-    arch: Arch,
+    pub arch: Arch,
     firmware: Firmware,
     net: NetMode,
     mem_mib: u32,

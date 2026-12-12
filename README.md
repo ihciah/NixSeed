@@ -1,5 +1,7 @@
 # NixSeed
 
+[![CI](https://github.com/ihciah/NixSeed/actions/workflows/ci.yml/badge.svg)](https://github.com/ihciah/NixSeed/actions/workflows/ci.yml)
+
 [中文](README.zh.md)
 
 NixSeed converts a running cloud VM to NixOS in place, over SSH, without a
@@ -112,7 +114,7 @@ After installation, manage the machine like any NixOS host, for example with
 ```sh
 nix flake check                                    # tests, clippy, fmt, module evaluation
 nix run .#lab -- scenario list                     # end-to-end scenarios (QEMU, KVM)
-nix run .#lab -- scenario run all --jobs 5
+nix run .#lab -- scenario run all --jobs 5    # --arch x86_64|aarch64 to pick one
 ```
 
 The lab boots stock cloud images under QEMU as unprivileged processes (512
@@ -130,7 +132,9 @@ the template, and checks where each ends up. Its 17 scenarios cover:
 
 Every NixOS outcome is also checked for an unchanged network and for no boot
 loader left from the old OS. aarch64 guests are emulated (TCG), and built on
-an emulated aarch64 builder VM that the lab provisions with Debian's Nix. See
+an emulated aarch64 builder VM that the lab provisions with Debian's Nix
+(natively on an aarch64 host). [CI](.github/workflows/ci.yml) runs the
+checks and the whole matrix on GitHub's hosted runners for every change. See
 [docs/design.md](docs/design.md).
 
 Beyond the lab, NixSeed has converted a real AWS t3.nano (Debian 13, BIOS,

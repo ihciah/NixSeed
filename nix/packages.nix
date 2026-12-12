@@ -11,6 +11,16 @@ let
 
   toolboxes = lib.genAttrs [ "x86_64" "aarch64" ] (arch: import ./toolbox.nix { inherit pkgs arch; });
 
+  # `NIXSEED_TOOLBOX_<ARCH>`: the toolboxes' derivations rather than their
+  # outputs, so that `nixseed` builds (or cross-compiles) a toolbox only once
+  # a target of its architecture needs it.
+  toolboxEnv = lib.mapAttrs' (
+    arch: toolbox:
+    lib.nameValuePair "NIXSEED_TOOLBOX_${lib.toUpper arch}" (
+      builtins.unsafeDiscardOutputDependency toolbox.drvPath
+    )
+  ) toolboxes;
+
   labRuntime = with pkgs; [
     qemu
     xorriso
@@ -31,8 +41,9 @@ rec {
             pkgs.zstd
           ]
         } \
-        --set-default NIXSEED_TOOLBOX_X86_64 ${toolboxes.x86_64} \
-        --set-default NIXSEED_TOOLBOX_AARCH64 ${toolboxes.aarch64}
+        ${lib.concatStringsSep " " (
+          lib.mapAttrsToList (name: drv: "--set-default ${name} ${drv}") toolboxEnv
+        )}
     '';
   };
 
@@ -67,5 +78,5 @@ rec {
     installPhase = "touch $out";
   };
 
-  inherit labRuntime;
+  inherit labRuntime toolboxEnv;
 }

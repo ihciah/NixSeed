@@ -26,7 +26,7 @@ Two observations shape the design:
 |---|---|---|
 | `nixseed` (Rust) | operator's Linux machine | controller: probe, build, stage, drive the target |
 | `nixseed-agent` (Rust) | in the NixOS systems | guard, commit, confirm, lease |
-| toolbox | uploaded to `/run` on the old OS | static busybox, kexec, zstd, `ip` |
+| toolbox | uploaded to `/run` on the old OS | static busybox, kexec, zstd, `ip`; built on demand, per target architecture |
 | `oldos/*.sh` | old OS (busybox sh) | collect facts, receive paths, launch the trial |
 | NixOS module | the user's flake | facts → configuration; builds the bundle |
 | `nixseed-lab` (Rust) | test host | QEMU VMs from stock cloud images, scenarios |
@@ -277,3 +277,8 @@ the outcome: *NixOS* (confirmed, survives a reboot, network matches the old
 OS), *old OS* (marker intact), *refused* (old OS without `/nix`) or
 *maintenance*. The SSH host key is pinned on first contact, so a host key
 change anywhere fails the scenario.
+
+CI (`.github/workflows/ci.yml`) runs `nix flake check` and every scenario on
+GitHub's hosted runners: x86_64 guests under KVM on x86_64 runners, aarch64
+guests on arm64 runners, which have no KVM, so they are emulated (TCG) but
+built natively. `scenario run --arch` selects a runner's share.

@@ -55,6 +55,9 @@ enum ScenarioCommand {
     Run {
         #[arg(required = true)]
         ids: Vec<String>,
+        /// Only the scenarios whose guests have this architecture.
+        #[arg(long)]
+        arch: Option<Arch>,
         /// The NixSeed source tree (flake) under test; `nixseed` must be on PATH.
         #[arg(long, default_value = ".")]
         source: PathBuf,
@@ -165,7 +168,7 @@ fn main() -> Result<()> {
 }
 
 fn scenario_command(dirs: &LabDirs, cmd: ScenarioCommand) -> Result<()> {
-    let (ids, source, jobs, keep) = match cmd {
+    let (ids, arch, source, jobs, keep) = match cmd {
         ScenarioCommand::List => {
             for s in scenario::CATALOG {
                 println!("{:<14} {}", s.id, s.about);
@@ -174,18 +177,21 @@ fn scenario_command(dirs: &LabDirs, cmd: ScenarioCommand) -> Result<()> {
         }
         ScenarioCommand::Run {
             ids,
+            arch,
             source,
             jobs,
             keep,
-        } => (ids, source, jobs, keep),
+        } => (ids, arch, source, jobs, keep),
     };
-    let scenarios: Vec<&Scenario> = if ids == ["all"] {
+    let mut scenarios: Vec<&Scenario> = if ids == ["all"] {
         scenario::CATALOG.iter().collect()
     } else {
         ids.iter()
             .map(|id| Scenario::find(id))
             .collect::<Result<_>>()?
     };
+    scenarios.retain(|s| arch.is_none_or(|a| s.arch == a));
+    anyhow::ensure!(!scenarios.is_empty(), "no scenario selected");
     // Downloads are not safe to run concurrently; do them first.
     for s in &scenarios {
         s.fetch_image(dirs)?;

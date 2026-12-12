@@ -22,7 +22,7 @@
 |---|---|---|
 | `nixseed`（Rust） | 操作者的 Linux 机器 | 控制端：probe、构建、stage，并驱动目标机 |
 | `nixseed-agent`（Rust） | 两个 NixOS 系统内 | guard、commit、confirm、lease |
-| 工具箱 | 上传到旧系统的 `/run` | 静态的 busybox、kexec、zstd、`ip` |
+| 工具箱 | 上传到旧系统的 `/run` | 静态的 busybox、kexec、zstd、`ip`；按目标架构按需构建 |
 | `oldos/*.sh` | 旧系统（busybox sh） | 收集 facts、接收 store path、启动试运行 |
 | NixOS 模块 | 用户的 flake | 把 facts 转成配置，构建 bundle |
 | `nixseed-lab`（Rust） | 测试机 | 用官方云镜像起 QEMU VM，跑端到端场景 |
@@ -244,3 +244,5 @@ fallback(其他)                          = 无                （保持）
    - *维护环境*。
 
 SSH host key 在首次连接时固定下来，所以任何一处 host key 变化都会让场景失败。
+
+CI（`.github/workflows/ci.yml`）在 GitHub 托管 runner 上运行 `nix flake check` 和全部场景：x86_64 客户机在 x86_64 runner 上用 KVM；aarch64 客户机在 arm64 runner 上运行，那里没有 KVM，所以用 TCG 模拟，但系统是原生构建的。`scenario run --arch` 用来选出每台 runner 负责的场景。
