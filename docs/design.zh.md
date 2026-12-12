@@ -245,4 +245,4 @@ fallback(其他)                          = 无                （保持）
 
 SSH host key 在首次连接时固定下来，所以任何一处 host key 变化都会让场景失败。
 
-CI（`.github/workflows/ci.yml`）在 GitHub 托管 runner 上运行 `nix flake check` 和全部场景：x86_64 客户机在 x86_64 runner 上用 KVM；aarch64 客户机在 arm64 runner 上运行，那里没有 KVM，所以用 TCG 模拟，但系统是原生构建的。`scenario run --arch` 用来选出每台 runner 负责的场景。
+CI（`.github/workflows/ci.yml`）在 GitHub 托管 runner 上运行 `nix flake check` 和全部场景，每个场景独占一台 runner（`scenario run --arch … --shard K/N`）：x86_64 客户机在 x86_64 runner 上用 KVM；aarch64 客户机在 arm64 runner 上运行，那里没有 KVM，所以用 TCG 模拟，但系统是原生构建的。
