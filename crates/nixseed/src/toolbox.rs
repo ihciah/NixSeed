@@ -3,12 +3,11 @@
 //! on what the distribution happens to ship.
 
 use std::path::PathBuf;
-use std::process::{Command, Stdio};
 
 use anyhow::{Context, Result};
 use nixseed_core::arch::Arch;
-use nixseed_core::cmd::CommandExt;
 
+use crate::build;
 use crate::remote::Remote;
 
 /// Where the toolbox lives on the target: a private tmpfs, so it is
@@ -25,14 +24,15 @@ impl Toolbox {
     /// only once a target of its architecture needs it.
     pub fn locate(arch: Arch) -> Result<Self> {
         let var = format!("NIXSEED_TOOLBOX_{}", arch.name().to_uppercase());
-        let drv = std::env::var_os(&var)
+        let drv = std::env::var(&var)
             .with_context(|| format!("{var} is not set; no toolbox for {arch} targets"))?;
-        let path = Command::new("nix-store")
-            .arg("--realise")
-            .arg(drv)
-            .stderr(Stdio::inherit())
-            .stdout_checked()
-            .with_context(|| format!("building the toolbox for {arch} targets"))?;
+        let path = build::nix([
+            "build",
+            "--no-link",
+            "--print-out-paths",
+            &format!("{drv}^out"),
+        ])
+        .with_context(|| format!("building the toolbox for {arch} targets"))?;
         Ok(Self {
             path: PathBuf::from(path.trim()),
         })
