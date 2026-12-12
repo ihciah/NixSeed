@@ -26,8 +26,12 @@ let
     xorriso
     curl
     coreutils
-    openssh
   ];
+
+  # The system's `ssh` comes first: it understands the system's ssh_config,
+  # whose options (GSSAPI on Debian and Ubuntu) nixpkgs' OpenSSH may lack.
+  # nixpkgs' only fills in where there is none.
+  sshFallback = "--suffix PATH : ${lib.makeBinPath [ pkgs.openssh ]}";
 in
 rec {
   nixseed = buildCrate "nixseed" {
@@ -36,11 +40,11 @@ rec {
       wrapProgram $out/bin/nixseed \
         --prefix PATH : ${
           lib.makeBinPath [
-            pkgs.openssh
             pkgs.gnutar
             pkgs.zstd
           ]
         } \
+        ${sshFallback} \
         ${lib.concatStringsSep " " (
           lib.mapAttrsToList (name: drv: "--set-default ${name} ${drv}") toolboxEnv
         )}
@@ -57,6 +61,7 @@ rec {
     postInstall = ''
       wrapProgram $out/bin/nixseed-lab \
         --prefix PATH : ${lib.makeBinPath (labRuntime ++ [ nixseed ])} \
+        ${sshFallback} \
         --set-default NIXSEED_LAB_FIRMWARE_X86_64 ${uefiFirmware.x86_64} \
         --set-default NIXSEED_LAB_FIRMWARE_AARCH64 ${uefiFirmware.aarch64}
     '';
