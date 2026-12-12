@@ -7,6 +7,7 @@ use std::path::PathBuf;
 use anyhow::{Context, Result};
 use nixseed_core::arch::Arch;
 
+use crate::build;
 use crate::remote::Remote;
 
 /// Where the toolbox lives on the target: a private tmpfs, so it is
@@ -18,13 +19,23 @@ pub struct Toolbox {
 }
 
 impl Toolbox {
-    /// Located via `NIXSEED_TOOLBOX_<ARCH>`, set by the Nix package wrapper.
+    /// `NIXSEED_TOOLBOX_<ARCH>`, set by the Nix package wrapper, names the
+    /// toolbox's derivation: it is built (or cross-compiled, or substituted)
+    /// only once a target of its architecture needs it.
     pub fn locate(arch: Arch) -> Result<Self> {
         let var = format!("NIXSEED_TOOLBOX_{}", arch.name().to_uppercase());
-        let path = std::env::var_os(&var)
-            .map(PathBuf::from)
+        let drv = std::env::var(&var)
             .with_context(|| format!("{var} is not set; no toolbox for {arch} targets"))?;
-        Ok(Self { path })
+        let path = build::nix([
+            "build",
+            "--no-link",
+            "--print-out-paths",
+            &format!("{drv}^out"),
+        ])
+        .with_context(|| format!("building the toolbox for {arch} targets"))?;
+        Ok(Self {
+            path: PathBuf::from(path.trim()),
+        })
     }
 
     /// The toolbox matching the target's architecture.

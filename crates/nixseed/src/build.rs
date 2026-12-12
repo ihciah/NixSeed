@@ -144,7 +144,7 @@ impl BuildHost {
 }
 
 /// Runs a local `nix` command, showing its progress, and returns its stdout.
-fn nix<const N: usize>(args: [&str; N]) -> Result<String> {
+pub fn nix<const N: usize>(args: [&str; N]) -> Result<String> {
     Command::new("nix")
         .args(args)
         .stderr(Stdio::inherit())

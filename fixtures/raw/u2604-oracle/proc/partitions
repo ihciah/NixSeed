@@ -1,0 +1,10 @@
+major minor  #blocks  name
+
+   7        0      56836 loop0
+   7        1     127680 loop1
+   7        2      45784 loop2
+   8        0   48838656 sda
+   8        1   47676399 sda1
+   8       13    1047552 sda13
+   8       14       4096 sda14
+   8       15     108544 sda15

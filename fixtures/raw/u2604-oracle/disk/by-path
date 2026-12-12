@@ -1,0 +1,5 @@
+pci-0000:00:04.0-scsi-0:0:0:1 sda
+pci-0000:00:04.0-scsi-0:0:0:1-part1 sda1
+pci-0000:00:04.0-scsi-0:0:0:1-part13 sda13
+pci-0000:00:04.0-scsi-0:0:0:1-part14 sda14
+pci-0000:00:04.0-scsi-0:0:0:1-part15 sda15

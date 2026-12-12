@@ -26,7 +26,7 @@ Two observations shape the design:
 |---|---|---|
 | `nixseed` (Rust) | operator's Linux machine | controller: probe, build, stage, drive the target |
 | `nixseed-agent` (Rust) | in the NixOS systems | guard, commit, confirm, lease |
-| toolbox | uploaded to `/run` on the old OS | static busybox, kexec, zstd, `ip` |
+| toolbox | uploaded to `/run` on the old OS | static busybox, kexec, zstd, `ip`; built on demand, per target architecture |
 | `oldos/*.sh` | old OS (busybox sh) | collect facts, receive paths, launch the trial |
 | NixOS module | the user's flake | facts → configuration; builds the bundle |
 | `nixseed-lab` (Rust) | test host | QEMU VMs from stock cloud images, scenarios |
@@ -120,21 +120,31 @@ promises a complete stage.
 ### Trial
 
 `launch.sh` loads the maintenance kernel with `kexec_load` and switches to
-it. (`kexec_file_load` keeps a second copy of the kernel, an uncompressed
-70 MB on aarch64, which runs 512 MiB machines out of memory; preflight
-already rules out what would forbid `kexec_load`.) The switch bypasses the
+it. A load holds the kernel and initrd twice: in the loader's buffers and in
+the kernel's copy. The buffers of `kexec_file_load` and of stock kexec-tools
+cannot be reclaimed, and with an aarch64 kernel (an uncompressed 70 MB) they
+leave a 512 MiB machine at the edge where arm64 loads fail at random: the
+kernel allocates its relocation page tables without retrying
+(`__GFP_NORETRY`) and passes over free pages the new kernel will occupy, so
+the outcome depends on where free pages lie. NixSeed's kexec-tools
+(`nix/kexec-tools.nix`) maps the files instead, leaving page cache the
+kernel can reclaim. In the lab, loads with stock kexec-tools began to fail
+at 274 MB of available memory, with NixSeed's only at about 107 MB; an idle
+512 MiB Ubuntu 24.04 has about 300 MB. Should memory still run short, a
+failed load changes nothing and is retried (up to 10 times). Preflight
+already rules out what would forbid `kexec_load`. The switch bypasses the
 old OS's init, which could hang: it takes the secondary CPUs offline, syncs
 and runs `kexec -e`; should that fail, it forces a reboot into the old OS.
 (Offlining comes first because arm64's `kexec -e` unplugs CPUs only after
-shutting the devices down, and blk-mq then waits forever for I/O they had
-in flight; seen with Ubuntu 24.04's kernel.) The guard switches from NixOS
-to the maintenance environment the same way. The controller waits for SSH, renews the guard's lease
-and reports failed units. Then `nixseed-agent check` verifies what commit
-will rely on that only NixOS can tell: the disks GRUB installs to and the
-boot file systems exist under their configured names. Those names were
-probed on the old OS, whose udev rules may create links NixOS does not
-(cloud vendors' packages do). If the check fails, the target returns to the
-old OS. Fallbacks:
+shutting the devices down, and blk-mq then waits forever for I/O they had in
+flight; seen with Ubuntu 24.04's kernel.) The guard switches from NixOS to
+the maintenance environment the same way. The controller waits for SSH,
+renews the guard's lease and reports failed units. Then `nixseed-agent
+check` verifies what commit will rely on that only NixOS can tell: the disks
+GRUB installs to and the boot file systems exist under their configured
+names. Those names were probed on the old OS, whose udev rules may create
+links NixOS does not (cloud vendors' packages do). If the check fails, the
+target returns to the old OS. Fallbacks:
 
 - the kernel or initrd fails → `panic=10` reboots → firmware → old OS;
 - the system boots but is unreachable → the guard's lease expires → reboot
@@ -277,3 +287,9 @@ the outcome: *NixOS* (confirmed, survives a reboot, network matches the old
 OS), *old OS* (marker intact), *refused* (old OS without `/nix`) or
 *maintenance*. The SSH host key is pinned on first contact, so a host key
 change anywhere fails the scenario.
+
+CI (`.github/workflows/`) runs the Rust checks (fmt, clippy, tests on
+x86_64 and aarch64), `nix flake check`, and every scenario on GitHub's hosted
+runners, one runner per scenario (the matrix is `scenario list --json`):
+x86_64 guests under KVM on x86_64 runners, aarch64 guests on arm64 runners,
+which have no KVM, so they are emulated (TCG) but built natively.

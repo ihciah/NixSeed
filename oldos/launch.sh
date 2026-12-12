@@ -6,10 +6,17 @@
 # forced reboot brings the old OS back.
 # Usage: launch.sh <toolbox-dir> <kernel> <initrd> <cmdline>
 set -eu
-# kexec_load (-c) needs the least memory: kexec_file_load keeps its own copy
-# of the kernel (an uncompressed 70 MB on aarch64) and fails at 512 MB.
-# Preflight has ruled out what would forbid it (lockdown, kexec_load_disabled).
-kexec -c -l "$2" --initrd="$3" --command-line="$4"
+# kexec_load (-c), with the toolbox's kexec mapping the kernel and initrd
+# (nix/kexec-tools.nix), holds them once; kexec_file_load holds them twice
+# and fails at 512 MB. Preflight has ruled out what would forbid it
+# (lockdown, kexec_load_disabled). Should memory still run short, an arm64
+# load can fail by chance; a failed load changes nothing, so try again.
+attempt=1
+until kexec -c -l "$2" --initrd="$3" --command-line="$4"; do
+  [ "$attempt" -lt 10 ] || exit 1
+  attempt=$((attempt + 1))
+  sleep 1
+done
 # Detached, so this SSH command returns before the old OS goes away.
 # Secondary CPUs go offline first, while the disks still work: arm64's
 # `kexec -e` unplugs them only after shutting the devices down, and blk-mq

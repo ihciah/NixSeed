@@ -1,0 +1,63 @@
+name: Lab
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+# End-to-end scenarios on QEMU VMs, one runner per scenario of the lab's
+# catalog. Hosted x86_64 runners offer KVM; arm64 runners do not, so aarch64
+# guests are emulated (TCG), but their systems are built natively.
+jobs:
+  scenarios:
+    name: list scenarios
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.list.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - id: list
+        run: echo "matrix=$(cargo run --quiet --locked -p nixseed-lab -- scenario list --json)" >> "$GITHUB_OUTPUT"
+
+  scenario:
+    name: ${{ matrix.id }}
+    needs: scenarios
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.scenarios.outputs.matrix) }}
+    runs-on: ${{ matrix.arch == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - name: Enable KVM
+        if: matrix.arch == 'x86_64'
+        run: sudo chmod 666 /dev/kvm
+      - uses: cachix/install-nix-action@v32
+        with:
+          github_access_token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build the lab
+        run: nix build .#nixseed-lab --out-link lab --print-build-logs
+      - name: "Run: ${{ matrix.about }}"
+        env:
+          NIXSEED_LAB_DIR: ${{ runner.temp }}/nixseed-lab
+        run: lab/bin/nixseed-lab scenario run ${{ matrix.id }} --source .
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lab-${{ matrix.id }}
+          path: |
+            ${{ runner.temp }}/nixseed-lab/scenarios/
+            ${{ runner.temp }}/nixseed-lab/vms/*/console.log
+          if-no-files-found: ignore

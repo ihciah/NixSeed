@@ -220,6 +220,7 @@ dependencies = [
  "nixseed-core",
  "serde",
  "serde_json",
+ "tempfile",
 ]
 
 [[package]]

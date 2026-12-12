@@ -1,0 +1,8 @@
+S:disk/by-diskseq/22
+I:20187161
+E:ID_BLOCK_SUBSYSTEM=loop
+E:NVME_HOST_IFACE=none
+E:SYSTEMD_READY=0
+G:systemd
+Q:systemd
+V:1

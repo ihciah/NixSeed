@@ -11,13 +11,27 @@ let
 
   toolboxes = lib.genAttrs [ "x86_64" "aarch64" ] (arch: import ./toolbox.nix { inherit pkgs arch; });
 
+  # `NIXSEED_TOOLBOX_<ARCH>`: the toolboxes' derivations rather than their
+  # outputs, so that `nixseed` builds (or cross-compiles) a toolbox only once
+  # a target of its architecture needs it.
+  toolboxEnv = lib.mapAttrs' (
+    arch: toolbox:
+    lib.nameValuePair "NIXSEED_TOOLBOX_${lib.toUpper arch}" (
+      builtins.unsafeDiscardOutputDependency toolbox.drvPath
+    )
+  ) toolboxes;
+
   labRuntime = with pkgs; [
     qemu
     xorriso
     curl
     coreutils
-    openssh
   ];
+
+  # The system's `ssh` comes first: it understands the system's ssh_config,
+  # whose options (GSSAPI on Debian and Ubuntu) nixpkgs' OpenSSH may lack.
+  # nixpkgs' only fills in where there is none.
+  sshFallback = "--suffix PATH : ${lib.makeBinPath [ pkgs.openssh ]}";
 in
 rec {
   nixseed = buildCrate "nixseed" {
@@ -26,13 +40,14 @@ rec {
       wrapProgram $out/bin/nixseed \
         --prefix PATH : ${
           lib.makeBinPath [
-            pkgs.openssh
             pkgs.gnutar
             pkgs.zstd
           ]
         } \
-        --set-default NIXSEED_TOOLBOX_X86_64 ${toolboxes.x86_64} \
-        --set-default NIXSEED_TOOLBOX_AARCH64 ${toolboxes.aarch64}
+        ${sshFallback} \
+        ${lib.concatStringsSep " " (
+          lib.mapAttrsToList (name: drv: "--set-default ${name} ${drv}") toolboxEnv
+        )}
     '';
   };
 
@@ -46,6 +61,7 @@ rec {
     postInstall = ''
       wrapProgram $out/bin/nixseed-lab \
         --prefix PATH : ${lib.makeBinPath (labRuntime ++ [ nixseed ])} \
+        ${sshFallback} \
         --set-default NIXSEED_LAB_FIRMWARE_X86_64 ${uefiFirmware.x86_64} \
         --set-default NIXSEED_LAB_FIRMWARE_AARCH64 ${uefiFirmware.aarch64}
     '';
@@ -67,5 +83,5 @@ rec {
     installPhase = "touch $out";
   };
 
-  inherit labRuntime;
+  inherit labRuntime toolboxEnv;
 }

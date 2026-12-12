@@ -3,7 +3,7 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, ensure};
 use nixseed_core::cmd::CommandExt;
 
 pub struct LabDirs {
@@ -48,13 +48,22 @@ impl LabDirs {
     /// The lab's SSH private key, generated on first use. Its public half is
     /// injected into every guest via cloud-init.
     pub fn ssh_key(&self) -> Result<PathBuf> {
-        let key = self.root.join("keys/id_ed25519");
+        let keys = self.root.join("keys");
+        let key = keys.join("id_ed25519");
         if !key.exists() {
-            std::fs::create_dir_all(key.parent().expect("key path has a parent"))?;
+            // Generated aside and renamed into place as a whole, so concurrent
+            // first uses (parallel scenarios) end up with one key pair.
+            let new = tempfile::Builder::new()
+                .prefix(".keys-")
+                .tempdir_in(&self.root)?;
             Command::new("ssh-keygen")
                 .args(["-q", "-t", "ed25519", "-N", "", "-C", "nixseed-lab", "-f"])
-                .arg(&key)
+                .arg(new.path().join("id_ed25519"))
                 .output_checked()?;
+            // Fails if another one got there first: its key pair is used.
+            if let Err(e) = std::fs::rename(new.path(), &keys) {
+                ensure!(key.exists(), "installing {}: {e}", keys.display());
+            }
         }
         Ok(key)
     }
