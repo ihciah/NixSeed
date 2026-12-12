@@ -1,0 +1,7 @@
+S:disk/by-diskseq/8
+I:20187795
+E:ID_BLOCK_SUBSYSTEM=loop
+E:SYSTEMD_READY=0
+G:systemd
+Q:systemd
+V:1

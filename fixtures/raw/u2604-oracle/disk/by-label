@@ -1,0 +1,3 @@
+BOOT sda13
+UEFI sda15
+cloudimg-rootfs sda1

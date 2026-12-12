@@ -1,0 +1,6 @@
+/dev/sda15: LABEL="UEFI" UUID="D243-3C47" TYPE="vfat"
+/dev/sda13: LABEL="BOOT" UUID="8da51543-479a-4f41-9b60-cc04c8d95cb4" TYPE="ext4"
+/dev/sda1: LABEL="cloudimg-rootfs" UUID="00c08d85-3329-46f5-85b0-60c0f9bdade8" TYPE="ext4"
+/dev/loop2: TYPE="squashfs"
+/dev/loop1: TYPE="squashfs"
+/dev/loop0: TYPE="squashfs"

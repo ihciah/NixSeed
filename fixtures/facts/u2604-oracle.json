@@ -1,0 +1,146 @@
+{
+  "schema": 2,
+  "system": "x86_64-linux",
+  "hostname": "NixTest",
+  "os": {
+    "id": "ubuntu",
+    "version_id": "26.04",
+    "pretty_name": "Ubuntu 26.04.1 LTS"
+  },
+  "firmware": {
+    "mode": "uefi",
+    "efivars_writable": true,
+    "secure_boot": false
+  },
+  "kernel": {
+    "release": "7.0.0-1015-oracle",
+    "cmdline": "BOOT_IMAGE=/vmlinuz-7.0.0-1015-oracle root=LABEL=cloudimg-rootfs ro console=tty1 console=ttyS0 nvme.shutdown_timeout=10 libiscsi.debug_libiscsi_eh=1 crash_kexec_post_notifiers iscsi_auto_skip_initramfs_networking rd.net.timeout.carrier=5 rd.iscsi.param=node.session.timeo.replacement_timeout=6000 net.ifnames=1 libiscsi.debug_libiscsi_eh=1 rd.net.timeout.dhcp=10 ip=dhcp netroot=iscsi rd.iscsi.firmware=1",
+    "consoles": [
+      "tty1",
+      "ttyS0"
+    ],
+    "kexec": {
+      "load_disabled": false,
+      "lockdown": "none"
+    }
+  },
+  "memory_kib": 974052,
+  "virtualization": {
+    "vendor": "QEMU",
+    "product": "Standard PC (i440FX + PIIX, 1996)",
+    "hypervisor": null
+  },
+  "storage": {
+    "root": {
+      "mount_point": "/",
+      "device": "/dev/disk/by-uuid/00c08d85-3329-46f5-85b0-60c0f9bdade8",
+      "fs_type": "ext4",
+      "uuid": "00c08d85-3329-46f5-85b0-60c0f9bdade8",
+      "options": [],
+      "block": "sda1"
+    },
+    "boot": {
+      "mount_point": "/boot",
+      "device": "/dev/disk/by-uuid/8da51543-479a-4f41-9b60-cc04c8d95cb4",
+      "fs_type": "ext4",
+      "uuid": "8da51543-479a-4f41-9b60-cc04c8d95cb4",
+      "options": [],
+      "block": "sda13"
+    },
+    "esp": {
+      "mount_point": "/boot/efi",
+      "device": "/dev/disk/by-uuid/D243-3C47",
+      "fs_type": "vfat",
+      "uuid": "D243-3C47",
+      "options": [],
+      "block": "sda15"
+    },
+    "boot_disk": {
+      "name": "sda",
+      "device": "/dev/disk/by-id/scsi-360428a71b6754455997f7d31f162063a",
+      "partition_table": "gpt",
+      "has_grub": true,
+      "bios_boot_partition": "/dev/disk/by-partuuid/a349acab-ff4c-4f78-a729-84f7e7751563"
+    },
+    "root_layers": [],
+    "root_free_kib": 43895152,
+    "kernel_modules": [
+      "virtio_pci"
+    ]
+  },
+  "network": {
+    "interfaces": [
+      {
+        "name": "ens3",
+        "mac": "02:00:17:31:30:67",
+        "mtu": 9000,
+        "kernel_modules": [
+          "virtio_pci"
+        ],
+        "addresses": [
+          {
+            "address": "10.0.0.129",
+            "prefix_len": 24,
+            "dynamic": true
+          }
+        ],
+        "routes": [
+          {
+            "family": 4,
+            "destination": "default",
+            "gateway": "10.0.0.1",
+            "onlink": false,
+            "protocol": "dhcp",
+            "metric": 100
+          },
+          {
+            "family": 4,
+            "destination": "10.0.0.1",
+            "gateway": null,
+            "onlink": false,
+            "protocol": "dhcp",
+            "metric": 100
+          },
+          {
+            "family": 4,
+            "destination": "169.254.0.0/16",
+            "gateway": null,
+            "onlink": false,
+            "protocol": "dhcp",
+            "metric": 100
+          },
+          {
+            "family": 4,
+            "destination": "169.254.169.254",
+            "gateway": null,
+            "onlink": false,
+            "protocol": "dhcp",
+            "metric": 100
+          }
+        ]
+      }
+    ],
+    "nameservers": [
+      "169.254.169.254"
+    ],
+    "search": []
+  },
+  "ssh": {
+    "host_keys": [
+      "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBBOPETEA5SHJ4K1TEU8bVpKhvIKSl7ixjQbbUi/5YJxiPppM8HqpPoExESQXSyhRcHzVjbpi2iftrEmKasGO5d0=",
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBPFJTFmkJsXJABoJ159L/sGgDpKgTI+ir/nOhcdWtph",
+      "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQCrYOGKIuNxdT9beQVmCnDlWLi/dLb3wPtLuAe3u426923LWZSBWITvc8AhRQxNuiamWeEFwfBn+qWskiC71VFrSNmwrpH0IqTLfyyPQ1sNMRHjJXrnidzoSzKgqeAIp6uDNfz8YXUFEx+Vr9m46ttvqrHHEg0hNdXHV11muXI0mxXtZWiOZ+HxA4gLNTckRkhQKt8tn6oytwxd4kOCUDG26J0kx57AOlTa8TEVBm8lO+jcSaYe0yZntoJUMQRAsAA19dPG6NPO6deqm6q80Ha6fb0Kc9gNEjHHt5Jud8AAHgln/19JQ1Dd6hA8tCxmgRB+Af1eSbip3qfm9j5uaphUL93OV0IM/26qgjR1KUdzxz2AiB9ua99cGmQFyY75/4UIjwPG70wbiHJIrsgI28hxm7xVn2Mdr5s+UOr6gaxCEoIGFYClkecYysq/OpMGxTyYX6+QtEX80NDNOKYC6bhtVGp4L63W8kg9Lu5BXE/Q03p/RItERvchO4x4dlFLOus="
+    ],
+    "authorized_keys": {
+      "root": [
+        "no-port-forwarding,no-agent-forwarding,no-X11-forwarding,command=\"echo 'Please login as the user \\\"ubuntu\\\" rather than the user \\\"root\\\".';echo;sleep 10;exit 142\" ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQCqalBcCd88TK8I5li6GAK42vMbJVcjYkvI3DDVBcbohD6MNGouc+G7wausYHh/p07t3OykHC8IIvtLfKcmR7+rOjfjA2+V0c+H5cwoDm6O0SoGZ7RKF2VE/HcvlVoWoBCnNoviQRPdmgtc4pPUb0AQ5K5nFlG8UUIosV7mdjknswSFxWpmbZCdpTiCAij7Gg9OC9HVlBXPwAY2jC93Cf7q++1RzOan0EroHd2FVT33ylkV9PVYw+Jz9OYzHeDALpNk/uh+1ISsQsqPhvrvIg4i2QjKt+H6jYfeU5AUnoAc7/UJM9RfmenQVr9sgy4vapAqrCAMwhFeqsjDzK84XCLJ ssh-key-2026-12-12"
+      ],
+      "ubuntu": [
+        "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQCqalBcCd88TK8I5li6GAK42vMbJVcjYkvI3DDVBcbohD6MNGouc+G7wausYHh/p07t3OykHC8IIvtLfKcmR7+rOjfjA2+V0c+H5cwoDm6O0SoGZ7RKF2VE/HcvlVoWoBCnNoviQRPdmgtc4pPUb0AQ5K5nFlG8UUIosV7mdjknswSFxWpmbZCdpTiCAij7Gg9OC9HVlBXPwAY2jC93Cf7q++1RzOan0EroHd2FVT33ylkV9PVYw+Jz9OYzHeDALpNk/uh+1ISsQsqPhvrvIg4i2QjKt+H6jYfeU5AUnoAc7/UJM9RfmenQVr9sgy4vapAqrCAMwhFeqsjDzK84XCLJ ssh-key-2026-12-12"
+      ]
+    },
+    "login_user": "ubuntu",
+    "port": 22,
+    "address": "10.0.0.129"
+  }
+}

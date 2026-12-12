@@ -101,6 +101,31 @@ let
         };
       };
 
+    # Oracle Cloud, Ubuntu 26.04 (kernel 7.0): UEFI with a separate /boot, a
+    # virtio-scsi disk whose driver the old kernel has built in; DHCPv4 with
+    # classless routes to 169.254.169.254, which also serves DNS.
+    u2604-oracle =
+      let
+        cfg = withFacts "u2604-oracle";
+        net = link cfg "ens3";
+      in
+      {
+        inherit cfg;
+        checks = {
+          grub-uefi = cfg.boot.loader.grub.device == "nodev" && cfg.boot.loader.grub.efiInstallAsRemovable;
+          boot-mounts =
+            map (m: m.mount_point) cfg.system.build.nixseedManifest.boot_loader.mounts == [
+              "/boot"
+              "/boot/efi"
+            ];
+          # Only virtio_pci was observed as a module.
+          virtio-scsi = lib.elem "virtio_scsi" cfg.boot.initrd.availableKernelModules;
+          jumbo-mtu = net.linkConfig.MTUBytes == "9000";
+          dhcp-routes-not-pinned = net.networkConfig.DHCP == "ipv4" && net.routes == [ ];
+          dns = cfg.networking.nameservers == [ "169.254.169.254" ];
+        };
+      };
+
     deb12-static =
       let
         cfg = withFacts "deb12-static";
