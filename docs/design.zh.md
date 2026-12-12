@@ -111,7 +111,7 @@ NixSeed 保存的所有东西都在旧系统不使用的 `/nix` 下：
 
 ### Trial
 
-`launch.sh` 用 `kexec_load` 加载维护环境的内核并切换过去。之所以不用 `kexec_file_load`：它会再保留一份内核副本，而 aarch64 的内核未压缩，约 70 MB，512 MiB 的机器会因此内存不足。会禁止 `kexec_load` 的情况，preflight 已经排除。加载之前先把 page cache 写回并清掉：staging 刚结束时，page cache 里全是尚未写回的 store path，而 `kexec_load` 在 aarch64 上要拷贝约 100 MB 的内核和 initrd，此时会因 ENOMEM 失败。切换不经过旧系统的 init（它可能卡住）：先让除第一个之外的 CPU 下线，再 sync，然后执行 `kexec -e`；如果切换失败，就强制重启回旧系统。CPU 必须先下线，原因是 arm64 的 `kexec -e` 要等设备关闭之后才拔下这些 CPU，此时 blk-mq 会一直等待它们尚未完成的 I/O，永远等不到（在 Ubuntu 24.04 的内核上实际遇到过）。guard 从 NixOS 切回维护环境时也走同样的流程。控制端随后等待 SSH 连上，续约 guard 的 lease，并汇报失败的 unit。
+`launch.sh` 用 `kexec_load` 加载维护环境的内核并切换过去。一次加载会在内存里同时放两份内核和 initrd：一份在加载器的缓冲区里，一份是内核自己的副本。`kexec_file_load` 和原版 kexec-tools 的缓冲区都无法回收；加上 aarch64 的内核未压缩、约 70 MB，512 MiB 的机器会被推到临界点，arm64 的加载在这里会随机失败。原因是内核分配重定位页表时不重试（`__GFP_NORETRY`），并且会跳过新内核将要占用的空闲页，所以成败取决于空闲页恰好落在哪里。NixSeed 用的 kexec-tools（`nix/kexec-tools.nix`）改为 mmap 这两个文件，留下的只是内核可以回收的 page cache。lab 实测：可用内存降到 274 MB 时原版就开始失败，mmap 版要降到约 107 MB 才开始失败；空闲的 512 MiB Ubuntu 24.04 约有 300 MB 可用。如果内存仍然不够，失败的加载不会留下任何改动，会重试（最多 10 次）。会禁止 `kexec_load` 的情况，preflight 已经排除。切换不经过旧系统的 init（它可能卡住）：先让除第一个之外的 CPU 下线，再 sync，然后执行 `kexec -e`；如果切换失败，就强制重启回旧系统。CPU 必须先下线，原因是 arm64 的 `kexec -e` 要等设备关闭之后才拔下这些 CPU，此时 blk-mq 会一直等待它们尚未完成的 I/O，永远等不到（在 Ubuntu 24.04 的内核上实际遇到过）。guard 从 NixOS 切回维护环境时也走同样的流程。控制端随后等待 SSH 连上，续约 guard 的 lease，并汇报失败的 unit。
 
 接着运行 `nixseed-agent check`，检查 commit 将依赖、但只有 NixOS 自己才能回答的事情：GRUB 要安装到的磁盘和引导文件系统，在配置的名字下确实存在。这些名字是在旧系统上 probe 到的，而旧系统的 udev 规则可能创建 NixOS 不会创建的链接（云厂商的软件包就会这么做）。检查失败时，目标机回到旧系统。
 

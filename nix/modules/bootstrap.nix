@@ -121,7 +121,7 @@ in
       unitConfig.DefaultDependencies = false;
       path = [
         config.systemd.package
-        pkgs.kexec-tools
+        (import ../kexec-tools.nix pkgs.kexec-tools)
       ];
       serviceConfig = {
         ExecStart = "${lib.getExe cfg.agent.package} guard";

@@ -25,6 +25,8 @@ use crate::{current_role, lease};
 
 /// Upper bound on how long the guard sleeps between checks.
 const POLL: Duration = Duration::from_secs(5);
+/// How often loading the maintenance kernel is tried before giving up.
+const LOAD_ATTEMPTS: u32 = 10;
 const LOCK_FILE: &str = "/run/nixseed-agent/lock";
 const SYSRQ: &str = "/proc/sysrq-trigger";
 
@@ -111,20 +113,27 @@ fn act(fallback: Fallback) -> Result<()> {
 /// that a wedged unit could hold up (`kexec -e` syncs the file systems first).
 fn kexec_maintenance() -> Result<()> {
     let me = Manifest::load(Path::new(state::MANIFEST_FILE))?.maintenance;
-    // `kexec_load` (-c), as on the old OS: the file-based syscall holds the
-    // kernel twice and runs small machines out of memory. And as there, the
-    // page cache is written back and dropped first, or loading can fail with
-    // ENOMEM (best effort: the load reports a real shortage).
-    let _ = Command::new("sync").status();
-    if let Err(e) = std::fs::write("/proc/sys/vm/drop_caches", "3") {
-        eprintln!("guard: cannot drop caches: {e}");
+    // As on the old OS (`launch.sh`): `kexec_load` (-c), as the file-based
+    // syscall holds the kernel twice, and a failed load, which arm64 can
+    // produce by chance when memory runs short, is tried again.
+    let load = || {
+        Command::new("kexec")
+            .args(["-c", "-l"])
+            .arg(&me.kernel)
+            .arg(format!("--initrd={}", me.initrd))
+            .arg(format!("--command-line={}", me.params.join(" ")))
+            .status_checked()
+    };
+    for attempt in 1.. {
+        match load() {
+            Ok(()) => break,
+            Err(e) if attempt < LOAD_ATTEMPTS => {
+                eprintln!("guard: loading the maintenance kernel failed, retrying: {e:#}");
+                std::thread::sleep(Duration::from_secs(1));
+            }
+            Err(e) => return Err(e),
+        }
     }
-    Command::new("kexec")
-        .args(["-c", "-l"])
-        .arg(&me.kernel)
-        .arg(format!("--initrd={}", me.initrd))
-        .arg(format!("--command-line={}", me.params.join(" ")))
-        .status_checked()?;
     offline_secondary_cpus();
     Command::new("kexec").arg("-e").status_checked()?;
     bail!("kexec -e returned")

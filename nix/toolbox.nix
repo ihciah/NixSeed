@@ -24,12 +24,13 @@ let
     iptables = null;
     python3 = null;
   };
+  kexec-tools = import ./kexec-tools.nix static.kexec-tools;
 in
 pkgs.runCommand "nixseed-toolbox-${arch}" { } ''
   mkdir -p $out/bin $out/applets $out/libexec
   cp -L ${static.busybox}/bin/busybox $out/bin/
   cp -L ${lib.getExe' iproute2 "ip"} $out/bin/
-  cp -L ${lib.getExe' static.kexec-tools "kexec"} $out/bin/
+  cp -L ${lib.getExe' kexec-tools "kexec"} $out/bin/
   cp -L ${lib.getExe' static.zstd "zstd"} $out/bin/
   for applet in $(${hostBusybox}/bin/busybox --list); do
     ln -s ../bin/busybox $out/applets/$applet
