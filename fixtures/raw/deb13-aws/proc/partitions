@@ -1,0 +1,6 @@
+major minor  #blocks  name
+
+ 259        0   20971520 nvme0n1
+ 259        4   20840431 nvme0n1p1
+ 259        5       3072 nvme0n1p14
+ 259        6     126976 nvme0n1p15

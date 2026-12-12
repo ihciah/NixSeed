@@ -1,0 +1,1 @@
+[{"dst":"default","gateway":"10.0.2.2","dev":"ens2","protocol":"static","flags":[]},{"dst":"10.0.2.0/24","dev":"ens2","protocol":"kernel","scope":"link","prefsrc":"10.0.2.15","flags":[]}]

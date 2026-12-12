@@ -1,0 +1,1 @@
+[{"dst":"fe80::/64","dev":"ens2","protocol":"kernel","metric":256,"flags":[],"pref":"medium"},{"dst":"fec0::/64","dev":"ens2","protocol":"ra","metric":1024,"flags":[],"expires":86391,"pref":"medium"},{"dst":"default","gateway":"fe80::2","dev":"ens2","protocol":"ra","metric":1024,"flags":[],"expires":1791,"pref":"medium"}]

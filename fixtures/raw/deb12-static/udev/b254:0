@@ -1,0 +1,11 @@
+S:disk/by-diskseq/1
+S:disk/by-path/virtio-pci-0000:00:03.0
+S:disk/by-path/pci-0000:00:03.0
+I:1093356
+E:ID_PATH=pci-0000:00:03.0
+E:ID_PATH_TAG=pci-0000_00_03_0
+E:ID_PART_TABLE_UUID=e6993131-c172-4f80-a8d2-1fc8b9eec281
+E:ID_PART_TABLE_TYPE=gpt
+G:systemd
+Q:systemd
+V:1

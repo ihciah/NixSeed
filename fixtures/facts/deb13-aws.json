@@ -1,0 +1,152 @@
+{
+  "schema": 2,
+  "system": "x86_64-linux",
+  "hostname": "ip-172-26-6-98",
+  "os": {
+    "id": "debian",
+    "version_id": "13",
+    "pretty_name": "Debian GNU/Linux 13 (trixie)"
+  },
+  "firmware": {
+    "mode": "bios",
+    "efivars_writable": false,
+    "secure_boot": false
+  },
+  "kernel": {
+    "release": "6.12.121+deb13-cloud-amd64",
+    "cmdline": "BOOT_IMAGE=/boot/vmlinuz-6.12.121+deb13-cloud-amd64 root=PARTUUID=12c4e6b3-5a10-4f9d-9987-67f0bd3ca44f ro console=tty0 console=ttyS0,115200 earlyprintk=ttyS0,115200 consoleblank=0",
+    "consoles": [
+      "tty0",
+      "ttyS0,115200"
+    ],
+    "kexec": {
+      "load_disabled": false,
+      "lockdown": "none"
+    }
+  },
+  "memory_kib": 453080,
+  "virtualization": {
+    "vendor": "Amazon EC2",
+    "product": "t3.nano",
+    "hypervisor": null
+  },
+  "storage": {
+    "root": {
+      "mount_point": "/",
+      "device": "/dev/disk/by-uuid/4232e00f-d7fb-4cb9-8ea9-94e5a34d775e",
+      "fs_type": "ext4",
+      "uuid": "4232e00f-d7fb-4cb9-8ea9-94e5a34d775e",
+      "options": [],
+      "block": "nvme0n1p1"
+    },
+    "boot": null,
+    "esp": {
+      "mount_point": "/boot/efi",
+      "device": "/dev/disk/by-uuid/78E2-D1C9",
+      "fs_type": "vfat",
+      "uuid": "78E2-D1C9",
+      "options": [],
+      "block": "nvme0n1p15"
+    },
+    "boot_disk": {
+      "name": "nvme0n1",
+      "device": "/dev/disk/by-id/nvme-Amazon_Elastic_Block_Store_vol05005de21adae32c7",
+      "partition_table": "gpt",
+      "has_grub": true,
+      "bios_boot_partition": "/dev/disk/by-partuuid/e57b176a-1540-4f76-8497-3a27d0f9296d"
+    },
+    "root_layers": [],
+    "root_free_kib": 18689860,
+    "kernel_modules": [
+      "nvme"
+    ]
+  },
+  "network": {
+    "interfaces": [
+      {
+        "name": "ens5",
+        "mac": "06:ff:d9:9b:52:8d",
+        "mtu": 9001,
+        "kernel_modules": [
+          "ena"
+        ],
+        "addresses": [
+          {
+            "address": "172.26.6.98",
+            "prefix_len": 20,
+            "dynamic": true
+          },
+          {
+            "address": "2001:db8:1c94:4f00:fca4:a490:a183:99f0",
+            "prefix_len": 128,
+            "dynamic": true
+          }
+        ],
+        "routes": [
+          {
+            "family": 4,
+            "destination": "default",
+            "gateway": "172.26.0.1",
+            "onlink": false,
+            "protocol": "dhcp",
+            "metric": 100
+          },
+          {
+            "family": 4,
+            "destination": "172.26.0.1",
+            "gateway": null,
+            "onlink": false,
+            "protocol": "dhcp",
+            "metric": 100
+          },
+          {
+            "family": 4,
+            "destination": "172.26.0.2",
+            "gateway": null,
+            "onlink": false,
+            "protocol": "dhcp",
+            "metric": 100
+          },
+          {
+            "family": 6,
+            "destination": "2001:db8:1c94:4f00::/64",
+            "gateway": null,
+            "onlink": false,
+            "protocol": "ra",
+            "metric": 100
+          },
+          {
+            "family": 6,
+            "destination": "default",
+            "gateway": "fe80::4f3:98ff:fe5e:169",
+            "onlink": false,
+            "protocol": "ra",
+            "metric": 100
+          }
+        ]
+      }
+    ],
+    "nameservers": [
+      "172.26.0.2"
+    ],
+    "search": []
+  },
+  "ssh": {
+    "host_keys": [
+      "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBEVc7iSkGIksqpaAdWY5is6j2ROB0sTC18vIBqD0TgD/QUf01LI6sddQIBf5n4aLHcK8Uk23hsdtJyPS+bUnrlg=",
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPrLYhV0zpXrjNgMkHgT0orfZu3MTPEUktWmhFRUkPs2",
+      "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQDplmcB2exWprkH56chQ2f5iyZ87QrqNowF/ONgVH9bKTZx6xUMbkSBfmyvP8BP+RsZpwu8lRvnYNhKfK/zj4MX8ztnymdtJa/U4ejoGfJHNN2oWEKN++nNlBd1MaW4190DJKoKXrXYidc1fwDirqlf5M7JpzkABXnb8xcBpuWPs/C1WweNKHurcsw+hXW9TX8l2cG1UGdg08+NJYxG04NRFiVHH515L6qxRrLKP/4pQZH43kPOCFnWRe70XLPqj7b86jChcdxkkZRDTF0DP1ZX4jo0pXd/XI/LE/xSxO+Nn+BoyD9gbeFKtgitjlClvG/KD74tSDTwU+zNs/KgROCIyqHG876k6HLD6n0FXFEOetjDJcZ6VmpQXIGyNXLT8ym1wEOWwX6Ne5GtRPxMaSg0C69v2Ksct0ZoMdUpPV10vXDWiY1O9M6Coc2cKc860sjIayU71OmkT3L7ydEhhLaYxwtV0sK8PcDxGDoUVhvLKDjMw7MsgJVEfOhldMpLOxk="
+    ],
+    "authorized_keys": {
+      "admin": [
+        "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQCgn+T1L8DzxmmyVXSavTc0twYhNrqbxxv/Wj2RH+b5zPPOyuGzJQRwFnFo/T0lRREGd4WejTFMVd0gSvMpoYlb0GDeiIahsyUT2nKSJYNYYVGDSMNAkTxCkapuGkeKCpt++z3bxx/Zcn2TpNgHmdhFVLFhQT6xSYJ+H10mrbSDhF+bRvXtxzjC78ifxub5L1WynRGitwT2sS2WkUNuinjXP1xWh6tlnet34ecyoMBLmQLIPtSuPlJQuuXyyh+8o4aL+r1as2mmScs3yUxeE0xPuS+Z8a0oDfOQo/gfIXzD+OzmEUEmuOUb8Ud4QkYY/62K2pLTj3/qDBNweD/md46p nixos-test"
+      ],
+      "root": [
+        "no-port-forwarding,no-agent-forwarding,no-X11-forwarding,command=\"echo 'Please login as the user \\\"admin\\\" rather than the user \\\"root\\\".';echo;sleep 10;exit 142\" ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQCgn+T1L8DzxmmyVXSavTc0twYhNrqbxxv/Wj2RH+b5zPPOyuGzJQRwFnFo/T0lRREGd4WejTFMVd0gSvMpoYlb0GDeiIahsyUT2nKSJYNYYVGDSMNAkTxCkapuGkeKCpt++z3bxx/Zcn2TpNgHmdhFVLFhQT6xSYJ+H10mrbSDhF+bRvXtxzjC78ifxub5L1WynRGitwT2sS2WkUNuinjXP1xWh6tlnet34ecyoMBLmQLIPtSuPlJQuuXyyh+8o4aL+r1as2mmScs3yUxeE0xPuS+Z8a0oDfOQo/gfIXzD+OzmEUEmuOUb8Ud4QkYY/62K2pLTj3/qDBNweD/md46p nixos-test"
+      ]
+    },
+    "login_user": "admin",
+    "port": 22,
+    "address": "172.26.6.98"
+  }
+}

@@ -1,0 +1,21 @@
+S:disk/by-diskseq/1
+S:disk/by-id/nvme-Amazon_Elastic_Block_Store_vol05005de21adae32c7
+S:disk/by-id/nvme-nvme.1d0f-766f6c3035303035646532316164616533326337-416d617a6f6e20456c617374696320426c6f636b2053746f7265-00000001
+S:disk/by-id/nvme-Amazon_Elastic_Block_Store_vol05005de21adae32c7_1
+S:xvda
+S:disk/by-path/pci-0000:00:04.0-nvme-1
+S:disk/by-id/nvme-Amazon_Elastic_Block_Store_vol05005de21adae32c7-ns-1
+I:1411821
+E:ID_SERIAL_SHORT=vol05005de21adae32c7
+E:ID_WWN=nvme.1d0f-766f6c3035303035646532316164616533326337-416d617a6f6e20456c617374696320426c6f636b2053746f7265-00000001
+E:ID_MODEL=Amazon Elastic Block Store
+E:ID_REVISION=1.0
+E:ID_NSID=1
+E:ID_SERIAL=Amazon_Elastic_Block_Store_vol05005de21adae32c7_1
+E:ID_PATH=pci-0000:00:04.0-nvme-1
+E:ID_PATH_TAG=pci-0000_00_04_0-nvme-1
+E:ID_PART_TABLE_UUID=481a93c6-7842-48c8-ad07-605125dea2bd
+E:ID_PART_TABLE_TYPE=gpt
+G:systemd
+Q:systemd
+V:1

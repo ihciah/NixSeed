@@ -1,0 +1,21 @@
+S:disk/by-label/cidata
+S:disk/by-uuid/2026-12-11-14-28-09-00
+S:disk/by-path/pci-0000:00:03.0
+S:disk/by-path/virtio-pci-0000:00:03.0
+S:disk/by-diskseq/10
+I:1066773
+E:ID_PATH=pci-0000:00:03.0
+E:ID_PATH_TAG=pci-0000_00_03_0
+E:ID_FS_BLOCKSIZE=2048
+E:ID_FS_SIZE=378880
+E:ID_FS_DATA_PREPARER_ID=XORRISO-1.5.8\x202026.05.22.150001\x2c\x20LIBISOBURN-1.5.8\x2c\x20LIBISOFS-1.5.8\x2c\x20LIBBURN-1.5.8
+E:ID_FS_UUID=2026-12-11-14-28-09-00
+E:ID_FS_UUID_ENC=2026-12-11-14-28-09-00
+E:ID_FS_VERSION=Joliet Extension
+E:ID_FS_LABEL=cidata
+E:ID_FS_LABEL_ENC=cidata
+E:ID_FS_TYPE=iso9660
+E:ID_FS_USAGE=filesystem
+G:systemd
+Q:systemd
+V:1

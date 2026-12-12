@@ -1,0 +1,17 @@
+[package]
+name = "nixseed"
+description = "Convert low-memory cloud VMs to NixOS in place, with automatic rollback"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+nixseed-core.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,3 @@
+/dev/vdb: LABEL="cidata" TYPE="iso9660"
+/dev/vda15: UUID="C053-C1C4" TYPE="vfat"
+/dev/vda1: UUID="9805ef0f-8336-4b0e-97db-7af05d28e6d9" TYPE="ext4"

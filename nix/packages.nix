@@ -1,0 +1,71 @@
+{
+  pkgs,
+  # Directories with `*_CODE.fd`/`*_VARS.fd` per guest architecture. Firmware
+  # images are data, so the native builds can be used on any host.
+  uefiFirmware,
+}:
+let
+  inherit (pkgs) lib;
+
+  buildCrate = import ./crate.nix { inherit (pkgs) lib rustPlatform; };
+
+  toolboxes = lib.genAttrs [ "x86_64" "aarch64" ] (arch: import ./toolbox.nix { inherit pkgs arch; });
+
+  labRuntime = with pkgs; [
+    qemu
+    xorriso
+    curl
+    coreutils
+    openssh
+  ];
+in
+rec {
+  nixseed = buildCrate "nixseed" {
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    postInstall = ''
+      wrapProgram $out/bin/nixseed \
+        --prefix PATH : ${
+          lib.makeBinPath [
+            pkgs.openssh
+            pkgs.gnutar
+            pkgs.zstd
+          ]
+        } \
+        --set-default NIXSEED_TOOLBOX_X86_64 ${toolboxes.x86_64} \
+        --set-default NIXSEED_TOOLBOX_AARCH64 ${toolboxes.aarch64}
+    '';
+  };
+
+  nixseed-agent = buildCrate "nixseed-agent" { };
+
+  toolbox-x86_64 = toolboxes.x86_64;
+  toolbox-aarch64 = toolboxes.aarch64;
+
+  nixseed-lab = buildCrate "nixseed-lab" {
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    postInstall = ''
+      wrapProgram $out/bin/nixseed-lab \
+        --prefix PATH : ${lib.makeBinPath (labRuntime ++ [ nixseed ])} \
+        --set-default NIXSEED_LAB_FIRMWARE_X86_64 ${uefiFirmware.x86_64} \
+        --set-default NIXSEED_LAB_FIRMWARE_AARCH64 ${uefiFirmware.aarch64}
+    '';
+  };
+
+  # fmt + clippy + tests over the whole workspace.
+  workspace-check = buildCrate "nixseed-workspace-check" {
+    nativeBuildInputs = [
+      pkgs.clippy
+      pkgs.rustfmt
+    ];
+    buildPhase = ''
+      runHook preBuild
+      cargo fmt --all --check
+      cargo clippy --workspace --all-targets --offline -- -D warnings
+      runHook postBuild
+    '';
+    cargoTestFlags = [ "--workspace" ];
+    installPhase = "touch $out";
+  };
+
+  inherit labRuntime;
+}

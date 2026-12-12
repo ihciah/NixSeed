@@ -1,0 +1,1 @@
+[{"dst":"2001:db8:1c94:4f00::/64","dev":"ens5","protocol":"ra","metric":100,"flags":[],"pref":"medium"},{"dst":"fe80::/64","dev":"ens5","protocol":"kernel","metric":256,"flags":[],"pref":"medium"},{"dst":"default","nhid":2719965127,"gateway":"fe80::4f3:98ff:fe5e:169","dev":"ens5","protocol":"ra","metric":100,"flags":[],"expires":1792,"pref":"medium"}]

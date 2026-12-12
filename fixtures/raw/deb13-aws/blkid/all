@@ -1,0 +1,2 @@
+/dev/nvme0n1p15: UUID="78E2-D1C9" TYPE="vfat"
+/dev/nvme0n1p1: UUID="4232e00f-d7fb-4cb9-8ea9-94e5a34d775e" TYPE="ext4"

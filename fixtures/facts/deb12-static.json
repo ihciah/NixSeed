@@ -1,0 +1,131 @@
+{
+  "schema": 2,
+  "system": "x86_64-linux",
+  "hostname": "deb12-static",
+  "os": {
+    "id": "debian",
+    "version_id": "12",
+    "pretty_name": "Debian GNU/Linux 12 (bookworm)"
+  },
+  "firmware": {
+    "mode": "bios",
+    "efivars_writable": false,
+    "secure_boot": false
+  },
+  "kernel": {
+    "release": "6.1.0-58-cloud-amd64",
+    "cmdline": "BOOT_IMAGE=/boot/vmlinuz-6.1.0-58-cloud-amd64 root=PARTUUID=3bfc2c88-f367-4248-86ff-0192ca0d7a6e ro console=tty0 console=ttyS0,115200 earlyprintk=ttyS0,115200 consoleblank=0",
+    "consoles": [
+      "tty0",
+      "ttyS0,115200"
+    ],
+    "kexec": {
+      "load_disabled": false,
+      "lockdown": "none"
+    }
+  },
+  "memory_kib": 481256,
+  "virtualization": {
+    "vendor": "QEMU",
+    "product": "Standard PC (i440FX + PIIX, 1996)",
+    "hypervisor": null
+  },
+  "storage": {
+    "root": {
+      "mount_point": "/",
+      "device": "/dev/disk/by-uuid/9805ef0f-8336-4b0e-97db-7af05d28e6d9",
+      "fs_type": "ext4",
+      "uuid": "9805ef0f-8336-4b0e-97db-7af05d28e6d9",
+      "options": [],
+      "block": "vda1"
+    },
+    "boot": null,
+    "esp": {
+      "mount_point": "/boot/efi",
+      "device": "/dev/disk/by-uuid/C053-C1C4",
+      "fs_type": "vfat",
+      "uuid": "C053-C1C4",
+      "options": [],
+      "block": "vda15"
+    },
+    "boot_disk": {
+      "name": "vda",
+      "device": "/dev/disk/by-path/pci-0000:00:03.0",
+      "partition_table": "gpt",
+      "has_grub": true,
+      "bios_boot_partition": "/dev/disk/by-partuuid/3fb14586-b81d-4d4f-9af8-1244c617d6de"
+    },
+    "root_layers": [],
+    "root_free_kib": 8949440,
+    "kernel_modules": [
+      "virtio_blk",
+      "virtio_pci"
+    ]
+  },
+  "network": {
+    "interfaces": [
+      {
+        "name": "ens2",
+        "mac": "52:54:00:f8:b0:d2",
+        "mtu": 1500,
+        "kernel_modules": [
+          "virtio_net",
+          "virtio_pci"
+        ],
+        "addresses": [
+          {
+            "address": "10.0.2.15",
+            "prefix_len": 24,
+            "dynamic": false
+          }
+        ],
+        "routes": [
+          {
+            "family": 4,
+            "destination": "default",
+            "gateway": "10.0.2.2",
+            "onlink": false,
+            "protocol": "static",
+            "metric": null
+          },
+          {
+            "family": 6,
+            "destination": "fec0::/64",
+            "gateway": null,
+            "onlink": false,
+            "protocol": "ra",
+            "metric": 1024
+          },
+          {
+            "family": 6,
+            "destination": "default",
+            "gateway": "fe80::2",
+            "onlink": false,
+            "protocol": "ra",
+            "metric": 1024
+          }
+        ]
+      }
+    ],
+    "nameservers": [
+      "10.0.2.3"
+    ],
+    "search": []
+  },
+  "ssh": {
+    "host_keys": [
+      "ssh-dss AAAAB3NzaC1kc3MAAACBAMyUqDlrW6jNPvigLVRbvE9HlgdypsY3PM6RAOtX6W7TStQU7xo2p2L9pYt1dArPOWZtHA0y/k2ezKun8nnwqlbTVpdBWXn0IeN26IThnJCKw+ZyBtEJ7cnVT661EmZ9mv/NoCoStkyxJKkPJ7TYFeJsil07NT5h1Ny4Wzrjl4sFAAAAFQDAOj2cduWTABb7FGhKLjernESzJQAAAIBtRajmtrIMQfF/z+PEoTcNfnsrkThHSO6LNqjG3iRHax+zN67UxcUQI4OHiRDFv5liwi3PYjFYyzNP6zX4U6QCPPc9LkpESfOScqsOJkM90JQRYmv7esfJNjz+M5weAWGqQOP6K1eWwV7OD82R0VRe2B259LNRVFp/AW84gfGQdgAAAIA3Jlm4MFN0EoWI54hjTRpcMx5nroXY3fGhEwQLWb0je1gnFAAGo6r0NB7CvkepkAm+n67SsWf9SoW+a18ZYjgl7uotHpf5OFhF9u6oiEoFXENFMdOPzLCngbFQR4AAVDrPCaG6APmjDeJC7VB6JrZvkiBctAcuRpDoeSWTk9x1ww==",
+      "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBIaH9JPml4nMlSEyPJAI00yFae1aVkBtTtUjfo50c1f/smyXM+MKck1CPhAYEoqeoI+A7O3OxAW/IUetH2tSKXg=",
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBXCrPYgY3DiB85djq0Aeu3JQehnc1DO5eaUKcZgqvFU",
+      "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQCWXQlOJGKaF+BtRxD1REwAgu+PgF3vZs+rLj7F3xBz3H6aMxPndlvjY02U5PV5SJH50Lj3oyksaXfnavcZyne7HhuXoo6s1E/KvO0BLlCGt2HsRL1nL7cWdQjBB/+Glce8dditA40n0WCw60/JtPFOr7LqtzyaLq7do4oERysk4CytlAzGdXDS81UZNnaJBxsDtRJFdApcV0I2SjVO7SIKvN358mmWSwnqpLuq1I3Q9rAyLxDSRNy5n/NOtgCUeNUFMKmHv2tj/R5I8LGyTlDLcsFf/do26BRNlnFY/WpaRjBmCLy/1O8CRBgqtzr805PETdk1DQdBvA7Dz0Si4aGK7g2fgE/UR9ri3/gFOtIofWtzMvkHuGmCjaksVN8RklSuFRe8UVn6YY7HfIHhejEgG5zOdVpcM6XUU+k/lVjVQPtcbJMFEc/IFT6ih1eT9mtIW1Ts/dzIVBfgV7W+TF1rxJM3vgVi/m3roim6Y3bvdS3HxOtlqpjY5H4+aShXLvc="
+    ],
+    "authorized_keys": {
+      "root": [
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA9mwBn3s477/S6QdJ2RL5PSOwGZH+LjaiZl5HF/WMi+ nixseed-lab"
+      ]
+    },
+    "login_user": "root",
+    "port": 22,
+    "address": null
+  }
+}

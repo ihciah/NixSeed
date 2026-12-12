@@ -1,0 +1,4 @@
+/dev/vdb: LABEL="cidata" TYPE="iso9660"
+/dev/vda16: LABEL="BOOT" UUID="b4f0deba-ce7d-45dc-9999-0427f2720320" TYPE="ext4"
+/dev/vda15: LABEL="UEFI" UUID="0E9D-3FD8" TYPE="vfat"
+/dev/vda1: LABEL="cloudimg-rootfs" UUID="59134bd0-a76f-4ea0-8e4a-770b2e1eafc2" TYPE="ext4"

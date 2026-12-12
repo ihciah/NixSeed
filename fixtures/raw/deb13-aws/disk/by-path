@@ -1,0 +1,4 @@
+pci-0000:00:04.0-nvme-1 nvme0n1
+pci-0000:00:04.0-nvme-1-part1 nvme0n1p1
+pci-0000:00:04.0-nvme-1-part14 nvme0n1p14
+pci-0000:00:04.0-nvme-1-part15 nvme0n1p15

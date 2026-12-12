@@ -1,0 +1,4 @@
+BOOT vda16
+UEFI vda15
+cidata vdb
+cloudimg-rootfs vda1

@@ -1,0 +1,10 @@
+pci-0000:00:03.0 vda
+pci-0000:00:03.0-part1 vda1
+pci-0000:00:03.0-part14 vda14
+pci-0000:00:03.0-part15 vda15
+pci-0000:00:04.0 vdb
+virtio-pci-0000:00:03.0 vda
+virtio-pci-0000:00:03.0-part1 vda1
+virtio-pci-0000:00:03.0-part14 vda14
+virtio-pci-0000:00:03.0-part15 vda15
+virtio-pci-0000:00:04.0 vdb
