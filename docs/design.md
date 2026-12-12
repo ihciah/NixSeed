@@ -122,7 +122,10 @@ promises a complete stage.
 `launch.sh` loads the maintenance kernel with `kexec_load` and switches to
 it. (`kexec_file_load` keeps a second copy of the kernel, an uncompressed
 70 MB on aarch64, which runs 512 MiB machines out of memory; preflight
-already rules out what would forbid `kexec_load`.) The switch bypasses the
+already rules out what would forbid `kexec_load`.) The page cache is
+written back and dropped before loading: right after staging it is full of
+dirty store paths, and `kexec_load`, which copies about 100 MB of kernel and
+initrd on aarch64, then fails with ENOMEM. The switch bypasses the
 old OS's init, which could hang: it takes the secondary CPUs offline, syncs
 and runs `kexec -e`; should that fail, it forces a reboot into the old OS.
 (Offlining comes first because arm64's `kexec -e` unplugs CPUs only after

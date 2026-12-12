@@ -112,7 +112,13 @@ fn act(fallback: Fallback) -> Result<()> {
 fn kexec_maintenance() -> Result<()> {
     let me = Manifest::load(Path::new(state::MANIFEST_FILE))?.maintenance;
     // `kexec_load` (-c), as on the old OS: the file-based syscall holds the
-    // kernel twice and runs small machines out of memory.
+    // kernel twice and runs small machines out of memory. And as there, the
+    // page cache is written back and dropped first, or loading can fail with
+    // ENOMEM (best effort: the load reports a real shortage).
+    let _ = Command::new("sync").status();
+    if let Err(e) = std::fs::write("/proc/sys/vm/drop_caches", "3") {
+        eprintln!("guard: cannot drop caches: {e}");
+    }
     Command::new("kexec")
         .args(["-c", "-l"])
         .arg(&me.kernel)

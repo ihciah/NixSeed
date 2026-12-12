@@ -9,6 +9,12 @@ set -eu
 # kexec_load (-c) needs the least memory: kexec_file_load keeps its own copy
 # of the kernel (an uncompressed 70 MB on aarch64) and fails at 512 MB.
 # Preflight has ruled out what would forbid it (lockdown, kexec_load_disabled).
+# It copies kernel and initrd (about 100 MB on aarch64) into pages it may
+# not wait for: right after staging, with the page cache full of dirty
+# store paths, it fails with ENOMEM. Write back and drop the cache first
+# (best effort: the load reports a real shortage).
+sync
+echo 3 >/proc/sys/vm/drop_caches || true
 kexec -c -l "$2" --initrd="$3" --command-line="$4"
 # Detached, so this SSH command returns before the old OS goes away.
 # Secondary CPUs go offline first, while the disks still work: arm64's
