@@ -6,6 +6,7 @@
 //! point (old OS, maintenance environment, NixOS) fails the scenario.
 
 use std::fs::{self, File};
+use std::io::{self, BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::thread;
@@ -524,19 +525,28 @@ impl<'a> Session<'a> {
         Ok(())
     }
 
-    /// Runs `nixseed <command>` with its output in `log`; returns whether it succeeded.
+    /// Runs `nixseed <command>` with its output in `log`, each line stamped
+    /// with the time since the start; returns whether it succeeded.
     fn logged(&self, command: &str, args: Vec<String>, log: &Path) -> Result<bool> {
-        let out = File::create(log)?;
-        let status = Command::new("nixseed")
+        let (output, writer) = io::pipe()?;
+        let mut child = Command::new("nixseed")
             .arg(command)
             .args(&self.conn)
             .args(args)
             .stdin(std::process::Stdio::null())
-            .stdout(out.try_clone()?)
-            .stderr(out)
-            .status()
+            .stdout(writer.try_clone()?)
+            .stderr(writer)
+            .spawn()
             .context("running nixseed (is it on PATH?)")?;
-        Ok(status.success())
+        let start = Instant::now();
+        let mut log = File::create(log)?;
+        for line in BufReader::new(output).split(b'\n') {
+            let secs = start.elapsed().as_secs();
+            write!(log, "[{:02}:{:02}] ", secs / 60, secs % 60)?;
+            log.write_all(&line?)?;
+            log.write_all(b"\n")?;
+        }
+        Ok(child.wait()?.success())
     }
 
     /// Runs a shell command as root.
