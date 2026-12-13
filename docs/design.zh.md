@@ -20,7 +20,7 @@
 
 | 组件 | 位置 | 职责 |
 |---|---|---|
-| `nixseed`（Rust） | 操作者的 Linux 机器 | 控制端：probe、构建、stage，并驱动目标机 |
+| `nixseed`（Rust） | 操作者的机器（Linux 或 macOS） | 控制端：probe、构建、stage，并驱动目标机 |
 | `nixseed-agent`（Rust） | 两个 NixOS 系统内 | guard、commit、confirm、lease |
 | 工具箱 | 上传到旧系统的 `/run` | 静态的 busybox、kexec、zstd、`ip`；按目标架构按需构建 |
 | `oldos/*.sh` | 旧系统（busybox sh） | 收集 facts、接收 store path、启动试运行 |
@@ -245,4 +245,4 @@ fallback(其他)                          = 无                （保持）
 
 SSH host key 在首次连接时固定下来，所以任何一处 host key 变化都会让场景失败。
 
-CI（`.github/workflows/`）在 GitHub 托管 runner 上运行 Rust 检查（fmt、clippy，以及 x86_64 和 aarch64 上的测试）、`nix flake check` 和全部场景，每个场景独占一台 runner（矩阵来自 `scenario list --json`）：x86_64 客户机在 x86_64 runner 上用 KVM；aarch64 客户机在 arm64 runner 上运行，那里没有 KVM，所以用 TCG 模拟，但系统是原生构建的。
+CI（`.github/workflows/`）在 GitHub 托管 runner 上运行 Rust 检查（fmt、clippy，以及 x86_64 和 aarch64 上的测试）、`nix flake check`（在 macOS 上也会构建 `nixseed`）和全部场景，每个场景独占一台 runner（矩阵来自 `scenario list --json`）：x86_64 客户机在 x86_64 runner 上用 KVM；aarch64 客户机在 arm64 runner 上运行，那里没有 KVM，所以用 TCG 模拟，但系统是原生构建的。
