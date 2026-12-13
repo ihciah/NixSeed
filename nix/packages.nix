@@ -3,13 +3,21 @@
   # Directories with `*_CODE.fd`/`*_VARS.fd` per guest architecture. Firmware
   # images are data, so the native builds can be used on any host.
   uefiFirmware,
+  # The Linux nixpkgs that builds the toolboxes.
+  toolboxPkgs,
 }:
 let
   inherit (pkgs) lib;
 
   buildCrate = import ./crate.nix { inherit (pkgs) lib rustPlatform; };
 
-  toolboxes = lib.genAttrs [ "x86_64" "aarch64" ] (arch: import ./toolbox.nix { inherit pkgs arch; });
+  toolboxes = lib.genAttrs [ "x86_64" "aarch64" ] (
+    arch:
+    import ./toolbox.nix {
+      inherit arch;
+      pkgs = toolboxPkgs;
+    }
+  );
 
   # `NIXSEED_TOOLBOX_<ARCH>`: the toolboxes' derivations rather than their
   # outputs, so that `nixseed` builds (or cross-compiles) a toolbox only once

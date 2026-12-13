@@ -24,7 +24,7 @@ Two observations shape the design:
 
 | Component | Where | Role |
 |---|---|---|
-| `nixseed` (Rust) | operator's Linux machine | controller: probe, build, stage, drive the target |
+| `nixseed` (Rust) | operator's machine (Linux or macOS) | controller: probe, build, stage, drive the target |
 | `nixseed-agent` (Rust) | in the NixOS systems | guard, commit, confirm, lease |
 | toolbox | uploaded to `/run` on the old OS | static busybox, kexec, zstd, `ip`; built on demand, per target architecture |
 | `oldos/*.sh` | old OS (busybox sh) | collect facts, receive paths, launch the trial |
@@ -289,7 +289,8 @@ OS), *old OS* (marker intact), *refused* (old OS without `/nix`) or
 change anywhere fails the scenario.
 
 CI (`.github/workflows/`) runs the Rust checks (fmt, clippy, tests on
-x86_64 and aarch64), `nix flake check`, and every scenario on GitHub's hosted
-runners, one runner per scenario (the matrix is `scenario list --json`):
+x86_64 and aarch64), `nix flake check` (also on macOS, for `nixseed`), and
+every scenario on GitHub's hosted runners, one runner per scenario (the
+matrix is `scenario list --json`):
 x86_64 guests under KVM on x86_64 runners, aarch64 guests on arm64 runners,
 which have no KVM, so they are emulated (TCG) but built natively.

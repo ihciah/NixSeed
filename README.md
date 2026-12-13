@@ -66,6 +66,12 @@ maintenance environment, or confirms an installed system.
 - **Build host**: Linux of the target's architecture with Nix (flakes
   enabled), or `--build-host` pointing at one where your SSH user is in
   `trusted-users`; `--build-host-option` passes `ssh -o` options to it.
+- **macOS** (Apple silicon) can run `nixseed` too. Its Nix needs an
+  x86_64-linux remote builder (`builders` in `nix.conf`, e.g. nix-darwin's
+  `nix.buildMachines`) for the toolbox NixSeed uploads to the target,
+  whatever the target's architecture. The system is built by a remote
+  builder of the target's architecture (nix-darwin's `nix.linux-builder`
+  for aarch64) or with `--build-host`.
 
 ## Usage
 

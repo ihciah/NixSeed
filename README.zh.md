@@ -52,6 +52,7 @@ NixSeed 通过 SSH 把正在运行的云 VM 原地转换为 NixOS，不需要控
   - 能用密钥以 root 或免密 sudo 用户 SSH 登录；
   - `/` 剩余空间约为闭包的 1.5 倍再加 512 MiB（`nixseed install` 会检查）。
 - **构建机**：与目标机同架构的 Linux，装有 Nix 并启用 flakes；或者用 `--build-host` 指定一台这样的机器，且你的 SSH 用户需在其 `trusted-users` 中。`--build-host-option` 可以给它传 `ssh -o` 选项。
+- **macOS**（Apple silicon）上也能运行 `nixseed`。无论目标机是什么架构，它的 Nix 都需要一台 x86_64-linux 的远程 builder（`nix.conf` 里的 `builders`，例如 nix-darwin 的 `nix.buildMachines`），用来构建上传到目标机的工具箱。系统本身由目标机架构的远程 builder 构建（aarch64 可用 nix-darwin 的 `nix.linux-builder`），或者用 `--build-host`。
 
 ## 用法
 
