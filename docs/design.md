@@ -273,13 +273,14 @@ never acts in the middle of them.
 
 `nixseed-lab` runs everything as an unprivileged user: stock cloud images
 (verified against published checksums) as copy-on-write overlays, a
-cloud-init seed with the lab key and a marker file, QEMU with KVM, SeaBIOS or
-OVMF, user networking with IPv6 (`2001:db8:5::/64`) and optional static,
-on-link or multi-NIC setups, and QMP for power cycles. aarch64 guests run
-under TCG as a Neoverse N1 (AWS Graviton2's core; QEMU's `max` CPU adds
-features no cloud has, and Debian 13's kernel oopses in `kexec_load` with
-52-bit VAs). They are built on `builder-aarch64`, an emulated Debian VM
-with Debian's Nix, through `--build-host`.
+cloud-init seed with the lab key and a marker file, QEMU with KVM, SeaBIOS
+(with a VGA card, as on real PCs: without one GRUB's gfxterm in Debian 13
+resets the machine) or OVMF, user networking with IPv6 (`2001:db8:5::/64`)
+and optional static, on-link or multi-NIC setups, and QMP for power cycles.
+aarch64 guests run under TCG as a Neoverse N1 (AWS Graviton2's core;
+QEMU's `max` CPU adds features no cloud has, and Debian 13's kernel oopses
+in `kexec_load` with 52-bit VAs). They are built on `builder-aarch64`, an
+emulated Debian VM with Debian's Nix, through `--build-host`.
 
 `nixseed-lab scenario run` creates a VM per scenario, probes it, installs
 NixOS from the flake template with an optional sabotaging module, and checks

@@ -41,8 +41,7 @@ pub fn ensure(dirs: &LabDirs, arch: Arch) -> Result<Vm> {
                 name: &name,
                 image: ImageSpec::find("debian-13")?,
                 arch,
-                // Debian 13's image does not boot under SeaBIOS.
-                firmware: Firmware::Uefi,
+                firmware: Firmware::default_for(arch),
                 mem_mib: 6144,
                 cpus: 8,
                 disk_size: "60G",

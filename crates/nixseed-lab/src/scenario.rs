@@ -132,7 +132,6 @@ pub const CATALOG: &[Scenario] = &[
         Bios,
         "root",
     ),
-    // Debian 13's generic cloud image does not boot under SeaBIOS, hence UEFI.
     scenario(
         "deb13-uefi",
         "Debian 13, UEFI, root login",

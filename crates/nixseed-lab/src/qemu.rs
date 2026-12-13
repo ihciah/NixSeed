@@ -18,7 +18,8 @@ use crate::vm::{VmConfig, VmPaths};
 #[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Firmware {
-    /// Legacy BIOS (SeaBIOS) on the i440fx `pc` machine, like most cheap VPSes.
+    /// Legacy BIOS (SeaBIOS) on the i440fx `pc` machine with a standard VGA
+    /// card, like most cheap VPSes.
     Bios,
     /// UEFI (OVMF/AAVMF) with a persistent per-VM variable store.
     Uefi,
@@ -94,11 +95,15 @@ pub fn command(config: &VmConfig, paths: &VmPaths) -> Result<Command> {
     let mut cmd = match config.arch {
         Arch::X86_64 => {
             let mut cmd = Command::new("qemu-system-x86_64");
-            let machine = match config.firmware {
-                Firmware::Bios => "pc",
-                Firmware::Uefi => "q35",
+            let machine: &[&str] = match config.firmware {
+                // BIOS PCs have a display adapter and their bootloaders assume
+                // one: without its option ROM SeaBIOS's int 10h is a no-op, so
+                // GRUB's `vga` driver "succeeds" and Debian 13's gfxterm then
+                // crashes the guest into a reset loop.
+                Firmware::Bios => &["-machine", "pc", "-device", "VGA"],
+                Firmware::Uefi => &["-machine", "q35"],
             };
-            cmd.args(["-machine", machine]);
+            cmd.args(machine);
             cmd
         }
         Arch::Aarch64 => {

@@ -229,7 +229,7 @@ fallback(其他)                          = 无                （保持）
 `nixseed-lab` 全部以普通用户身份运行：
 - 官方云镜像先用发布的校验和验证，再做成写时复制的 overlay；
 - cloud-init seed 注入 lab 公钥和一个标记文件；
-- QEMU 使用 KVM，固件为 SeaBIOS 或 OVMF；
+- QEMU 使用 KVM，固件为 SeaBIOS 或 OVMF；SeaBIOS 机器像真实 PC 一样带一块 VGA 卡，否则 Debian 13 的 GRUB gfxterm 会让机器反复重置；
 - user 网络带 IPv6（`2001:db8:5::/64`），可选静态、on-link 或多网卡配置；
 - 通过 QMP 模拟硬重启；
 - aarch64 客户机在 TCG 下模拟为 Neoverse N1（AWS Graviton2 的核心）。QEMU 的 `max` CPU 带有云上没有的特性，Debian 13 的内核在 52 位 VA 下执行 `kexec_load` 会 oops。aarch64 的构建通过 `--build-host` 在 `builder-aarch64` 上完成，这是一台模拟的 Debian VM，装有 Debian 的 Nix。
